@@ -66,6 +66,7 @@ See `.env.example` for every variable. The ones the server reads:
 | `GEMINI_API_KEY` | Voice input in the chat only (optional) |
 | `SMTP_*`, `CONTACT_RECIPIENT_EMAIL` | Direct email for the contact form, used only when MasterAPI is not connected (optional) |
 | `ADMIN_PASSCODE`, `SESSION_SECRET` | Admin sign-in for the Data page |
+| `HF_TOKEN` | Free Hugging Face token (huggingface.co/settings/tokens, with "Inference Providers" ticked): the chat and the CV builder call Hugging Face directly. Tried first; optional `HF_MODELS` sets which models, in order |
 | `MASTERAPI_URL` + `MASTERAPI_KEY` | Address and app key of MasterAPI: turns on the AI chat, contact mail, saved profile and the API page (optional; the key stays on the server) |
 
 Keys belong only in the server's environment. Nothing that starts with `VITE_` should be secret, because the browser can read it.
