@@ -13,6 +13,7 @@ import type { NavTab, ProfileData } from "./types/profile";
 
 const ProjectsPage = lazy(() => import("./components/ProjectsPage"));
 const CvPage = lazy(() => import("./components/CvPage"));
+const CvBuilderPage = lazy(() => import("./components/CvBuilderPage"));
 const ContactPage = lazy(() => import("./components/ContactPage"));
 const ProfileDataPage = lazy(() => import("./components/ProfileDataPage"));
 const ChangelogPage = lazy(() => import("./components/ChangelogPage"));
@@ -177,6 +178,20 @@ export default function App() {
             >
               <Suspense fallback={<FallbackLoader />}>
                 <CvPage onBackToChat={() => setCurrentTab("chat")} />
+              </Suspense>
+            </motion.div>
+          )}
+          {currentTab === "builder" && (
+            <motion.div
+              key="builder"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15 }}
+              className="flex-1 h-full w-full flex flex-col overflow-hidden"
+            >
+              <Suspense fallback={<FallbackLoader />}>
+                <CvBuilderPage onBackToChat={() => setCurrentTab("chat")} />
               </Suspense>
             </motion.div>
           )}

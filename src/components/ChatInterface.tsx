@@ -72,7 +72,9 @@ export default function ChatInterface({
   const [promptSetIndex, setPromptSetIndex] = useState(0);
   const [isAtBottom, setIsAtBottom] = useState(true);
 
-  const { readinessState, elapsedMs, retry: retryReadiness, isReady } = useChatReadiness();
+  const { readinessState, elapsedMs, retry: retryReadiness } = useChatReadiness();
+  // Always sendable: if the AI server is asleep or unreachable, answers come from the profile on this device.
+  const isReady = true;
   const [activeClarifications, setActiveClarifications] = useState<string[]>([]);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -91,6 +93,7 @@ export default function ChatInterface({
       }
     },
     setActiveClarifications,
+    profile,
   });
 
   const hasFocusedRef = useRef(false);
@@ -380,7 +383,7 @@ export default function ChatInterface({
               {readinessState === "waking" || readinessState === "starting"
                 ? `Waking (${Math.floor(elapsedMs / 1000)}s)`
                 : readinessState === "failed"
-                ? "Offline"
+                ? "On-device"
                 : isLoading
                 ? "Thinking"
                 : "Ready"}
@@ -443,6 +446,20 @@ export default function ChatInterface({
                 <RefreshCw size={12} />
                 <span>Other questions</span>
               </button>
+              {onNavigateTab && (
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab("builder")}
+                  data-testid="welcome-cv-builder"
+                  className="mt-6 w-full text-left rounded-2xl bg-primary-container text-on-primary-container px-4 py-3.5 flex items-center justify-between gap-3 cursor-pointer transition-[transform,box-shadow] hover:shadow-md active:scale-[.99]"
+                >
+                  <span>
+                    <span className="block text-sm font-semibold">Need a CV of your own?</span>
+                    <span className="block text-xs opacity-80 mt-0.5">The AI writes one from your details in a minute.</span>
+                  </span>
+                  <ArrowUp size={16} className="rotate-90 shrink-0" />
+                </button>
+              )}
             </div>
           ) : (
             <div className="flex flex-col gap-6 pb-4">
@@ -522,7 +539,7 @@ export default function ChatInterface({
               <div className="flex items-center gap-2 min-w-0">
                 <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0" />
                 <span className="text-on-surface-variant truncate">
-                  Waking up the AI server. This can take up to a minute on first load…
+                  The AI is waking up. Ask away: I'll answer from the profile until it's ready.
                 </span>
               </div>
               <span className="font-mono text-xs text-accent-ink font-medium tabular-nums shrink-0">
@@ -532,15 +549,15 @@ export default function ChatInterface({
           )}
 
           {readinessState === "failed" && (
-            <div className="w-full bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 px-3.5 py-2 rounded-xl text-xs flex items-center justify-between gap-3">
+            <div className="w-full bg-surface-container-low border border-outline-variant text-on-surface-variant px-3.5 py-2 rounded-xl text-xs flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 min-w-0">
                 <AlertCircle size={15} className="shrink-0" />
-                <span>The AI server didn&apos;t respond after two minutes. Try again.</span>
+                <span>Offline mode: answers come from the profile on this device.</span>
               </div>
               <button
                 type="button"
                 onClick={retryReadiness}
-                className="inline-flex items-center gap-1 px-2.5 h-8 rounded-lg bg-red-600 text-white hover:bg-red-700 text-xs font-medium cursor-pointer shrink-0"
+                className="inline-flex items-center gap-1 px-3 h-8 rounded-full bg-primary text-on-primary text-xs font-medium cursor-pointer shrink-0"
               >
                 <RotateCcw size={12} />
                 <span>Retry</span>

@@ -8,6 +8,8 @@ import fsModule from 'fs';
 import nodemailer from 'nodemailer';
 import { GoogleGenAI } from "@google/genai";
 import crypto from 'crypto';
+import { hfEnabled, hfChat } from './hf';
+import { craftCvLocally, cvPrompt } from './src/lib/cvTemplate';
 import { masterApiEnabled, masterApiHealth, wakeMasterApi, chat as masterChat, sendContact, kvGet, kvPut, incrementCounter, getCounter, createDoc, recentDocs } from './masterapi';
 
 dotenv.config();
@@ -658,9 +660,17 @@ app.post('/api/chat', chatRateLimiter, async (req, res) => {
   let isFallback = false;
   const systemPrompt = buildSystemPrompt(meData);
 
-  // MasterAPI's AI service tries small open models on Hugging Face and returns the first answer.
-  // If it is asleep, down, or no model can answer, the built-in answers below take over.
-  if (masterApiEnabled) {
+  // 1. Hugging Face directly (HF_TOKEN), 2. MasterAPI's AI service, 3. built-in answers.
+  if (hfEnabled) {
+    try {
+      const out = await hfChat([{ role: 'system', content: systemPrompt }, ...sanitizeHistory(req.body?.history), { role: 'user', content: userMessage.trim() }]);
+      finalReply = out.reply;
+      strategy = `Hugging Face (${out.model})`;
+    } catch (e: any) {
+      console.warn(`[CHAT] Hugging Face unavailable: ${e.message}`);
+    }
+  }
+  if (!finalReply && masterApiEnabled) {
     try {
       const out = await masterChat({ system: systemPrompt, history: sanitizeHistory(req.body?.history), prompt: userMessage.trim() });
       finalReply = out.reply.trim();
@@ -686,6 +696,32 @@ app.post('/api/chat', chatRateLimiter, async (req, res) => {
     fallback: isFallback,
     strategy,
   });
+});
+
+// CV builder: a visitor's own details in, a clean Markdown CV out.
+app.post('/api/cv/craft', chatRateLimiter, async (req, res) => {
+  const input = req.body || {};
+  const fields = ['name', 'role', 'email', 'phone', 'location', 'summary', 'experience', 'education', 'skills', 'extras'];
+  const clean = {} as Record<string, string> & { name: string };
+  for (const f of fields) clean[f] = typeof input[f] === 'string' ? input[f].slice(0, 3000).trim() : '';
+  if (!clean.name || !(clean.experience || clean.education || clean.skills)) {
+    return res.status(400).json({ error: 'Add your name and at least your experience, education or skills.' });
+  }
+  const { system, user } = cvPrompt(clean);
+  const turns = [{ role: 'system' as const, content: system }, { role: 'user' as const, content: user }];
+  if (hfEnabled) {
+    try {
+      const out = await hfChat(turns, { maxTokens: 1100, temperature: 0.3, timeoutMs: 40_000 });
+      return res.json({ cv: out.reply, ai: true, model: out.model });
+    } catch (e: any) { console.warn(`[CV] Hugging Face unavailable: ${e.message}`); }
+  }
+  if (masterApiEnabled) {
+    try {
+      const out = await masterChat({ system, history: [], prompt: user });
+      if (out.reply.trim()) return res.json({ cv: out.reply.trim(), ai: true, model: out.model });
+    } catch (e: any) { console.warn(`[CV] MasterAPI unavailable: ${e.message}`); }
+  }
+  return res.json({ cv: craftCvLocally(clean), ai: false });
 });
 
 app.post('/api/gemini/transcribe', transcribeRateLimiter, upload.single('audio'), async (req, res) => {

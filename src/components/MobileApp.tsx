@@ -5,6 +5,7 @@ import type { NavTab, ProfileData } from "../types/profile";
 
 const ProjectsPage = lazy(() => import("./ProjectsPage"));
 const CvPage = lazy(() => import("./CvPage"));
+const CvBuilderPage = lazy(() => import("./CvBuilderPage"));
 const ContactPage = lazy(() => import("./ContactPage"));
 const ProfileDataPage = lazy(() => import("./ProfileDataPage"));
 const ChangelogPage = lazy(() => import("./ChangelogPage"));
@@ -65,6 +66,12 @@ export default function MobileApp({
         {activeTab === "cv" && (
           <Suspense fallback={<FallbackLoader />}>
             <CvPage onBackToChat={() => setActiveTab("chat")} />
+          </Suspense>
+        )}
+
+        {activeTab === "builder" && (
+          <Suspense fallback={<FallbackLoader />}>
+            <CvBuilderPage onBackToChat={() => setActiveTab("chat")} />
           </Suspense>
         )}
 

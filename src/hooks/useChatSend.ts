@@ -1,8 +1,11 @@
 import { useState, useRef, useCallback } from "react";
 import { Message } from "../components/ChatInterface";
 import { API_ROUTES } from "../config/api";
+import { generateLocalAssistantReply } from "../lib/assistantEngine";
+import type { ProfileData } from "../types/profile";
 
-export const CHAT_REQUEST_TIMEOUT_MS = 90_000;
+// After this long without an answer (e.g. the server is still waking up), answer on the device instead.
+export const CHAT_REQUEST_TIMEOUT_MS = 35_000;
 
 interface UseChatSendOptions {
   messages: Message[];
@@ -10,6 +13,7 @@ interface UseChatSendOptions {
   isReady: boolean;
   onScrollToMessage?: (messageId: string) => void;
   setActiveClarifications?: (clarifications: string[]) => void;
+  profile?: ProfileData;
 }
 
 export function useChatSend({
@@ -18,6 +22,7 @@ export function useChatSend({
   isReady,
   onScrollToMessage,
   setActiveClarifications,
+  profile,
 }: UseChatSendOptions) {
   const [isLoading, setIsLoading] = useState(false);
   const activeControllerRef = useRef<AbortController | null>(null);
@@ -29,7 +34,9 @@ export function useChatSend({
     async (text: string) => {
       const trimmed = text.trim();
       // Guard: do not run if empty or server not ready
-      if (!trimmed || !isReady) return;
+      // The chat always works: with no connection it answers on the device from the profile.
+      if (!trimmed) return;
+      void isReady;
 
       const userMsgId = Date.now().toString();
       const userMsg: Message = {
@@ -68,13 +75,14 @@ export function useChatSend({
 
       const timeoutId = setTimeout(() => {
         try {
-          controller.abort(new DOMException("Chat request timed out after 90 seconds", "TimeoutError"));
+          controller.abort(new DOMException("No answer yet, replying on the device", "TimeoutError"));
         } catch {
           controller.abort();
         }
       }, CHAT_REQUEST_TIMEOUT_MS);
 
       try {
+        if (typeof navigator !== "undefined" && navigator.onLine === false) throw new Error("offline");
         const res = await fetch(API_ROUTES.chat, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -87,6 +95,24 @@ export function useChatSend({
         }
 
         const data = await res.json().catch(() => null);
+        await finish(data);
+      } catch (err: any) {
+        clearTimeout(timeoutId);
+        // No connection, server asleep or failing: answer on the device from the profile, clearly labelled.
+        try {
+          await finish({ reply: generateLocalAssistantReply(trimmed, profile), fallback: true });
+        } catch {
+          setMessages((prev) => prev.map((m) => m.id === agentMsgId
+            ? { ...m, status: "error", text: "I couldn't answer just now. Your message wasn't lost, so you can try again.", meta: { ...m.meta, failedUserText: trimmed } }
+            : m));
+        }
+      } finally {
+        clearTimeout(timeoutId);
+        activeControllerRef.current = null;
+        setIsLoading(false);
+      }
+
+      async function finish(data: any) {
         const rawReply =
           typeof data?.reply === "string"
             ? data.reply
@@ -150,33 +176,9 @@ export function useChatSend({
         if (followUps.length > 0 && setActiveClarifications) {
           setActiveClarifications(followUps);
         }
-      } catch (err: any) {
-        clearTimeout(timeoutId);
-        // Do NOT silently substitute generateLocalAssistantReply!
-        // Show an error message in the chat bubble with Retry capability.
-        setMessages((prev) =>
-          prev.map((m) => {
-            if (m.id === agentMsgId) {
-              return {
-                ...m,
-                status: "error",
-                text: "I couldn't reach the AI just now. Your message wasn't lost, so you can try again.",
-                meta: {
-                  ...m.meta,
-                  failedUserText: trimmed,
-                },
-              };
-            }
-            return m;
-          })
-        );
-      } finally {
-        clearTimeout(timeoutId);
-        activeControllerRef.current = null;
-        setIsLoading(false);
       }
     },
-    [isReady, onScrollToMessage, setActiveClarifications, setMessages]
+    [isReady, onScrollToMessage, setActiveClarifications, setMessages, profile]
   );
 
   return {

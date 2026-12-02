@@ -196,3 +196,27 @@ body {
   color: var(--md-sys-color-on-surface);
   white-space: nowrap;
 }
+
+/* ---- Material 3 interaction: state layers, focus ring, emphasized motion ---- */
+:root {
+  --md-motion-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --md-elevation-1: 0 1px 2px rgb(0 0 0 / 0.08), 0 1px 3px 1px rgb(0 0 0 / 0.05);
+  --md-elevation-2: 0 1px 2px rgb(0 0 0 / 0.1), 0 2px 6px 2px rgb(0 0 0 / 0.06);
+}
+.md-state { position: relative; isolation: isolate; overflow: hidden; }
+.md-state::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background: currentColor; opacity: 0; transition: opacity 150ms var(--md-motion-emphasized);
+  pointer-events: none;
+}
+.md-state:hover::after { opacity: 0.08; }
+.md-state:active::after { opacity: 0.12; }
+.md-field {
+  width: 100%; border-radius: 12px; border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-lowest); color: var(--md-sys-color-on-surface);
+  padding: 12px 14px; font-size: 15px; line-height: 1.45; outline: none;
+  transition: border-color 150ms var(--md-motion-emphasized), box-shadow 150ms var(--md-motion-emphasized);
+}
+.md-field::placeholder { color: var(--md-sys-color-outline); }
+.md-field:focus { border-color: var(--md-sys-color-primary); box-shadow: 0 0 0 1px var(--md-sys-color-primary); }
+:where(button, a, [role="button"]):focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { MessageSquare, Code2, FileText, Mail, Database, History, Webhook, Menu, X, Sun, Moon } from "lucide-react";
+import { MessageSquare, Code2, FileText, Mail, Database, History, Webhook, Menu, X, Sun, Moon, Sparkles } from "lucide-react";
 import type { NavTab } from "../types/profile";
 
 interface BottomNavProps {
@@ -16,15 +16,86 @@ interface BottomNavProps {
   variant?: "pill" | "inline";
 }
 
-const NAV_ITEMS: Array<{ id: NavTab; label: string; icon: typeof MessageSquare; title: string }> = [
-  { id: "chat", label: "Chat", icon: MessageSquare, title: "Ask Kamo's AI" },
-  { id: "projects", label: "Projects", icon: Code2, title: "View Projects" },
-  { id: "cv", label: "CV", icon: FileText, title: "Curriculum Vitae" },
+type NavItem = { id: NavTab; label: string; icon: typeof MessageSquare; title: string; more?: boolean };
+// In the order a visitor needs them: meet → see the work → check the CV → get in touch,
+// plus the CV builder as a free tool. "More" holds the pages for the curious and for the owner.
+const NAV_ITEMS: NavItem[] = [
+  { id: "chat", label: "Ask", icon: MessageSquare, title: "Ask the AI about Kamo" },
+  { id: "projects", label: "Work", icon: Code2, title: "Projects" },
+  { id: "cv", label: "CV", icon: FileText, title: "Kamo's CV" },
+  { id: "builder", label: "Build a CV", icon: Sparkles, title: "AI CV builder: make your own" },
   { id: "contact", label: "Contact", icon: Mail, title: "Contact Kamogelo" },
-  { id: "data", label: "Data", icon: Database, title: "Teach AI via JSON & Forms" },
-  { id: "changelog", label: "Updates", icon: History, title: "System Updates" },
-  { id: "api", label: "API", icon: Webhook, title: "My API: live demo" },
+  { id: "changelog", label: "Updates", icon: History, title: "What's new", more: true },
+  { id: "api", label: "API", icon: Webhook, title: "My API: live demo", more: true },
+  { id: "data", label: "Owner", icon: Database, title: "Edit the profile (passcode)", more: true },
 ];
+
+function MenuGrid({ currentTab, go, theme, onToggleTheme }: { currentTab: NavTab; go: (id: NavTab) => void; theme?: "dark" | "light"; onToggleTheme?: () => void }) {
+  const main = NAV_ITEMS.filter((i) => !i.more);
+  const more = NAV_ITEMS.filter((i) => i.more);
+  return (
+    <div className="p-2">
+      <ul className="m-0 grid list-none grid-cols-5 gap-1 p-0">
+        {main.map(({ id, label, icon: Icon, title }) => {
+          const active = id === currentTab;
+          return (
+            <li key={id} className="contents">
+              <button
+                type="button"
+                onClick={() => go(id)}
+                title={title}
+                aria-current={active ? "page" : undefined}
+                className={`md-state flex min-h-[68px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border-0 px-1 text-center text-[11px] leading-tight transition-colors ${
+                  active ? "bg-secondary-container font-semibold text-on-secondary-container" : "bg-transparent font-medium text-on-surface-variant hover:text-on-background"
+                }`}
+              >
+                <span className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors ${active ? "bg-primary-container text-on-primary-container" : ""}`}>
+                  <Icon size={20} strokeWidth={active ? 2.2 : 1.75} />
+                </span>
+                <span>{label}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="mx-2 my-1.5 h-px bg-outline-variant" />
+      <ul className="m-0 flex list-none flex-wrap items-center gap-1 p-0" aria-label="More">
+        {more.map(({ id, label, icon: Icon, title }) => {
+          const active = id === currentTab;
+          return (
+            <li key={id}>
+              <button
+                type="button"
+                onClick={() => go(id)}
+                title={title}
+                aria-current={active ? "page" : undefined}
+                className={`md-state inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border-0 px-3 text-xs transition-colors ${
+                  active ? "bg-secondary-container font-semibold text-on-secondary-container" : "bg-transparent font-medium text-on-surface-variant hover:text-on-background"
+                }`}
+              >
+                <Icon size={15} strokeWidth={1.9} />
+                {label}
+              </button>
+            </li>
+          );
+        })}
+        {onToggleTheme && (
+          <li className="ml-auto">
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+              aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+              className="md-state flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-on-surface-variant hover:text-on-background"
+            >
+              {theme === "dark" ? <Sun size={17} strokeWidth={1.9} /> : <Moon size={17} strokeWidth={1.9} />}
+            </button>
+          </li>
+        )}
+      </ul>
+    </div>
+  );
+}
 
 /**
  * A floating pill at the bottom of the screen. It shows the menu button and the current page.
@@ -83,42 +154,9 @@ export default function BottomNav({ currentTab, onTabChange, theme, onToggleThem
               exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.97 }}
               transition={spring}
               style={{ transformOrigin: "bottom left" }}
-              className="absolute bottom-full left-0 z-40 mb-3 w-[min(340px,calc(100vw-2rem))] rounded-[24px] border border-outline-variant bg-surface shadow-xl"
+              className="absolute bottom-full left-0 z-40 mb-3 w-[min(380px,calc(100vw-2rem))] rounded-[24px] border border-outline-variant bg-surface shadow-xl"
             >
-              <ul className="m-0 grid list-none grid-cols-4 gap-1 p-2">
-                {NAV_ITEMS.map(({ id, label, icon: Icon, title }) => {
-                  const active = id === currentTab;
-                  return (
-                    <li key={id} className="contents">
-                      <button
-                        type="button"
-                        onClick={() => go(id)}
-                        title={title}
-                        aria-current={active ? "page" : undefined}
-                        className={`flex min-h-[64px] cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-0 text-[11px] leading-none transition-colors ${
-                          active ? "bg-surface-container font-semibold text-accent-ink" : "bg-transparent font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-background"
-                        }`}
-                      >
-                        <Icon size={20} strokeWidth={active ? 2.2 : 1.75} />
-                        <span>{label}</span>
-                      </button>
-                    </li>
-                  );
-                })}
-                {onToggleTheme && (
-                  <li className="contents">
-                    <button
-                      type="button"
-                      onClick={onToggleTheme}
-                      title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-                      className="flex min-h-[64px] cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-0 bg-transparent text-[11px] font-medium leading-none text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-background"
-                    >
-                      {theme === "dark" ? <Sun size={20} strokeWidth={1.75} /> : <Moon size={20} strokeWidth={1.75} />}
-                      <span>{theme === "dark" ? "Light" : "Dark"}</span>
-                    </button>
-                  </li>
-                )}
-              </ul>
+              <MenuGrid currentTab={currentTab} go={go} theme={theme} onToggleTheme={onToggleTheme} />
             </motion.nav>
           )}
         </AnimatePresence>
@@ -169,42 +207,7 @@ export default function BottomNav({ currentTab, onTabChange, theme, onToggleThem
                 transition={spring}
                 className="overflow-hidden"
               >
-                <ul className="m-0 grid list-none grid-cols-4 gap-1 p-2 pb-0">
-                  {NAV_ITEMS.map(({ id, label, icon: Icon, title }) => {
-                    const active = id === currentTab;
-                    return (
-                      <li key={id} className="contents">
-                        <button
-                          type="button"
-                          onClick={() => go(id)}
-                          title={title}
-                          aria-current={active ? "page" : undefined}
-                          className={`flex min-h-[64px] cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-0 text-[11px] leading-none transition-colors ${
-                            active
-                              ? "bg-surface-container font-semibold text-accent-ink"
-                              : "bg-transparent font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-background"
-                          }`}
-                        >
-                          <Icon size={20} strokeWidth={active ? 2.2 : 1.75} />
-                          <span>{label}</span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                  {onToggleTheme && (
-                    <li className="contents">
-                      <button
-                        type="button"
-                        onClick={() => { onToggleTheme(); }}
-                        title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-                        className="flex min-h-[64px] cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-0 bg-transparent text-[11px] font-medium leading-none text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-background"
-                      >
-                        {theme === "dark" ? <Sun size={20} strokeWidth={1.75} /> : <Moon size={20} strokeWidth={1.75} />}
-                        <span>{theme === "dark" ? "Light" : "Dark"}</span>
-                      </button>
-                    </li>
-                  )}
-                </ul>
+                <MenuGrid currentTab={currentTab} go={go} theme={theme} onToggleTheme={onToggleTheme} />
               </motion.div>
             )}
           </AnimatePresence>
