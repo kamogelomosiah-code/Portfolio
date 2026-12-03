@@ -1,8 +1,0 @@
-{
-  "name": "Kamo's AI",
-  "description": "Kamo's portfolio assistant: answers questions about Kamo, with his projects, CV and a live demo of his API.",
-  "requestFramePermissions": [],
-  "majorCapabilities": [
-    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
-  ]
-}
