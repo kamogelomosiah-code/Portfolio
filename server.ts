@@ -123,9 +123,33 @@ async function start() {
     app.use(vite.middlewares);
   } else {
     const dist = path.join(process.cwd(), 'dist');
-    app.use('/assets', express.static(path.join(dist, 'assets'), { maxAge: '1y', immutable: true }));
-    app.use(express.static(dist, { maxAge: '1h' }));
-    app.get('*', (_req, res) => res.sendFile(path.join(dist, 'index.html')));
+    const types: Record<string, string> = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
+    // Send the pre-compressed copy (brotli, else gzip) made at build time.
+    const sendFile = (req: express.Request, res: express.Response, rel: string, cache: string) => {
+      const file = path.join(dist, rel);
+      if (!file.startsWith(dist) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return false;
+      const type = types[path.extname(file)];
+      const accept = String(req.headers['accept-encoding'] || '');
+      res.setHeader('Cache-Control', cache);
+      res.setHeader('Vary', 'Accept-Encoding');
+      if (type) {
+        for (const [enc, ext] of [['br', '.br'], ['gzip', '.gz']]) {
+          if (accept.includes(enc) && fs.existsSync(file + ext)) {
+            res.setHeader('Content-Type', type);
+            res.setHeader('Content-Encoding', enc);
+            res.sendFile(file + ext);
+            return true;
+          }
+        }
+      }
+      res.sendFile(file);
+      return true;
+    };
+    app.get('*', (req, res) => {
+      const rel = decodeURIComponent(req.path);
+      if (rel !== '/' && sendFile(req, res, rel, rel.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'public, max-age=3600')) return;
+      sendFile(req, res, '/index.html', 'no-cache');
+    });
   }
   app.listen(PORT, '0.0.0.0', () => console.log(`Portfolio running on http://localhost:${PORT} (AI chat: ${HF_TOKEN ? 'Hugging Face' : 'built-in answers'})`));
 }

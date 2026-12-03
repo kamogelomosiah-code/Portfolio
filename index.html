@@ -8,13 +8,21 @@
     <meta property="og:title" content="Kamogelo Mosia · Software & IT" />
     <meta property="og:description" content="Projects, experience and how to get in touch." />
     <meta name="theme-color" content="#4655c4" />
-    <link rel="icon" type="image/png" href="/src/assets/app_icon.png" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <script>
+      // Pick light or dark before anything is drawn: dark from 18:30 to 06:00, unless chosen this visit.
+      try {
+        var t = sessionStorage.getItem('theme');
+        if (!t) { var d = new Date(), m = d.getHours() * 60 + d.getMinutes(); t = m >= 1110 || m < 360 ? 'dark' : 'light'; }
+        if (t === 'dark') document.documentElement.classList.add('dark');
+      } catch (e) {}
+    </script>
+    <!-- The font never blocks the first paint: text shows straight away and switches when it arrives. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <script>
-      try { var t = localStorage.getItem('theme'); if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark'); } catch (e) {}
-    </script>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
   </head>
   <body>
     <div id="root"></div>
