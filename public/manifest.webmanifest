@@ -1,0 +1,1 @@
+{ "name": "Kamogelo Mosia", "short_name": "Kamo", "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }], "theme_color": "#4655c4", "background_color": "#fbf8ff", "display": "standalone", "start_url": "/" }

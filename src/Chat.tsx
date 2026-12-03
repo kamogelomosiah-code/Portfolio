@@ -52,7 +52,7 @@ export default function Chat({ profile, onClose }: { profile: Profile; onClose: 
   }
 
   return (
-    <div role="dialog" aria-label={`Chat about ${first}`} data-testid="chat" className="rise fixed inset-x-3 bottom-3 z-50 flex max-h-[min(640px,calc(100svh-1.5rem))] flex-col overflow-hidden rounded-[28px] bg-surface-high shadow-2xl ring-1 ring-outline-variant/50 sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-[400px]">
+    <div role="dialog" aria-label={`Chat about ${first}`} data-testid="chat" className="sheet fixed inset-x-3 bottom-3 z-50 flex max-h-[min(640px,calc(100svh-1.5rem))] flex-col overflow-hidden rounded-[28px] bg-surface-high shadow-2xl ring-1 ring-outline-variant/50 sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-[400px]">
       <div className="flex items-center gap-3 px-5 pb-3 pt-4">
         <div className="flex-1">
           <p className="font-semibold">Ask about {first}</p>
@@ -71,7 +71,7 @@ export default function Chat({ profile, onClose }: { profile: Profile; onClose: 
         )}
         {msgs.map((m, i) => (
           <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : ''}`}>
-            <p data-testid={m.role === 'assistant' ? 'reply' : undefined} className={`max-w-[85%] whitespace-pre-wrap rounded-3xl px-4 py-2.5 text-sm leading-relaxed ${m.role === 'user' ? 'rounded-br-md bg-primary text-on-primary' : 'rounded-bl-md bg-surface text-on-surface'}`}>{m.content}</p>
+            <p data-testid={m.role === 'assistant' ? 'reply' : undefined} className={`bubble max-w-[85%] whitespace-pre-wrap rounded-3xl px-4 py-2.5 text-sm leading-relaxed ${m.role === 'user' ? 'rounded-br-md bg-primary text-on-primary' : 'rounded-bl-md bg-surface text-on-surface'}`}>{m.content}</p>
           </div>
         ))}
         {busy && (
