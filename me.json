@@ -11,10 +11,6 @@
     {
       "label": "GitHub",
       "url": "https://github.com/kamogelomosiah-code"
-    },
-    {
-      "label": "Portfolio",
-      "url": "https://portfolio-q5ji.onrender.com"
     }
   ],
   "education": [
@@ -65,23 +61,17 @@
       "description": "Active cataloging and library catalog system with borrowing analytics trackers."
     },
     {
-      "name": "Personal AI Portfolio App",
-      "stack": "TypeScript, React, Express, Gemini AI, Vite, Tailwind CSS",
-      "description": "A full-stack portfolio and AI representative platform with voice transcription and dynamic JSON-driven knowledge."
+      "name": "Portfolio",
+      "url": "https://github.com/kamogelomosiah-code/portfolio",
+      "stack": "TypeScript, React, Express, Hugging Face",
+      "description": "This site: who I am, my projects, and a small AI chat."
     }
   ],
   "skills": [
-    "JavaScript, TypeScript, PHP, Python (in progress)",
-    "SQL (MySQL, PostgreSQL), database schema design, data structuring & validation",
-    "React.js, Node.js, Express, Laravel, Flask (in progress)",
-    "Desktop & laptop setup, peripheral setup, hardware diagnostics & troubleshooting",
-    "Windows 10/11 OS installation, basic Linux exposure, software configuration",
-    "TCP/IP, DNS, DHCP, HTTP/HTTPS, subnetting, VPN configuration, wireless troubleshooting",
-    "First-line IT support, helpdesk ticketing awareness, issue logging & follow-up",
-    "IT asset records, equipment registers, technical documentation, file management",
-    "Basic cybersecurity & security policy adherence, data backup awareness",
-    "Git, GitHub, VS Code, Postman, Chrome DevTools (Google Certified), Docker (in progress)",
-    "Customer service orientation, professional client communication, time management"
-  ],
-  "customNotes": []
+    "JavaScript, TypeScript, PHP, Python (learning)",
+    "React, Node.js, Express, Laravel",
+    "SQL: MySQL, PostgreSQL, schema design",
+    "Git, GitHub, Docker (learning), Postman",
+    "IT support: hardware, Windows, networking basics"
+  ]
 }
