@@ -9,7 +9,7 @@ It has a small chat where visitors can ask short questions about me.
 
 - **Hero:** name, role, a short intro, and buttons to chat, email or open GitHub.
 - **About:** availability and skills.
-- **Projects:** the projects in `me.json`, plus my other public GitHub repositories (fetched live, cached 30 minutes).
+- **Projects:** only live projects, listed in `me.json` (right now just [AfroFlix](https://afroflix.site)).
 - **Experience & education**
 - **Contact:** email and phone.
 - **Ask me** (bottom right): a chat that gives short, simple answers.

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, Briefcase, Github, GraduationCap, Mail, MapPin, MessageCircle, Moon, Phone, Star, Sun } from 'lucide-react';
+import { ArrowUpRight, Briefcase, Github, GraduationCap, Mail, MapPin, MessageCircle, Moon, Phone, Sun } from 'lucide-react';
 import me from '../me.json';
 import type { Profile } from './answers';
 import Chat from './Chat';
@@ -10,12 +10,7 @@ const profile = me as Profile;
 const first = profile.nickname || profile.name.split(' ')[0];
 const initials = profile.name.split(' ').map((w) => w[0]).slice(0, 2).join('');
 
-interface Repo { name: string; description: string; url: string; homepage: string; language: string; stars: number; updatedAt: string }
 
-const since = (iso: string) => {
-  const d = Math.round((Date.now() - Date.parse(iso)) / 86400e3);
-  return d < 1 ? 'today' : d < 30 ? `${d}d ago` : d < 365 ? `${Math.round(d / 30)}mo ago` : `${Math.round(d / 365)}y ago`;
-};
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
@@ -34,7 +29,6 @@ export default function App() {
   const [auto, setAuto] = useState(themeForNow);
   const dark = (manual || auto) === 'dark';
   const [chatOpen, setChatOpen] = useState(false);
-  const [repos, setRepos] = useState<Repo[] | null>(null);
 
   useEffect(() => {
     const id = setInterval(() => setAuto(themeForNow()), 60_000);
@@ -48,14 +42,9 @@ export default function App() {
     applyTheme(next, { x: e.clientX, y: e.clientY });
   };
   useAuroraPointer();
-  useEffect(() => {
-    fetch('/api/github').then((r) => (r.ok ? r.json() : [])).then((x) => setRepos(Array.isArray(x) ? x : [])).catch(() => setRepos([]));
-  }, []);
 
   const github = profile.links.find((l) => /github/i.test(l.url));
-  const featured = new Set(profile.projects.map((p) => p.name.toLowerCase()));
-  const moreRepos = (repos || []).filter((r) => !featured.has(r.name.toLowerCase())).slice(0, 6);
-  useReveal([moreRepos.length]);
+  useReveal([]);
 
   return (
     <div className="min-h-svh">
@@ -135,9 +124,9 @@ export default function App() {
                 <div className="flex flex-1 flex-col p-6">
                 <h3 className="text-xl font-semibold">{p.name}</h3>
                 <p className="mt-2 flex-1 leading-relaxed text-on-surface-variant">{p.description}</p>
-                <div className="mt-4 flex flex-wrap gap-1.5">
+                {p.stack && <div className="mt-4 flex flex-wrap gap-1.5">
                   {p.stack.split(/,\s*/).map((t) => <span key={t} className="rounded-full bg-primary-container px-2.5 py-1 text-[11px] font-semibold text-on-primary-container">{t}</span>)}
-                </div>
+                </div>}
                 {p.url && (
                   <a href={p.url} target="_blank" rel="noopener noreferrer" className="state -ml-3 mt-4 inline-flex h-10 items-center gap-1 self-start rounded-full px-3 text-sm font-semibold text-primary">
                     Visit <ArrowUpRight size={16} />
@@ -148,25 +137,6 @@ export default function App() {
               </div>
             ))}
           </div>
-
-          {moreRepos.length > 0 && (
-            <>
-              <h3 data-reveal className="mb-4 mt-10 flex items-center gap-2 text-base font-semibold"><Github size={18} /> More on GitHub</h3>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-testid="repos">
-                {moreRepos.map((r, i) => (
-                  <a key={r.name} data-reveal style={{ ['--i' as any]: i % 3 }} href={r.homepage || r.url} target="_blank" rel="noopener noreferrer" {...tilt} className="tilt state relative flex flex-col rounded-2xl border border-outline-variant p-4">
-                    <span className="font-semibold">{r.name.replace(/[-_]+/g, ' ')}</span>
-                    <span className="mt-1 line-clamp-2 flex-1 text-sm text-on-surface-variant">{r.description || 'No description yet.'}</span>
-                    <span className="mt-3 flex items-center gap-3 text-xs text-on-surface-variant">
-                      {r.language && <span>{r.language}</span>}
-                      {r.stars > 0 && <span className="inline-flex items-center gap-1"><Star size={12} />{r.stars}</span>}
-                      <span className="ml-auto">Updated {since(r.updatedAt)}</span>
-                    </span>
-                  </a>
-                ))}
-              </div>
-            </>
-          )}
         </Section>
 
         <Section id="experience" title="Experience & education">
