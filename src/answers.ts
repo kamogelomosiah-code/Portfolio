@@ -5,7 +5,7 @@ export interface Profile {
   links: Array<{ label: string; url: string }>;
   education: Array<{ degree: string; years: string; institution: string; details?: string }>;
   experience: Array<{ title: string; year: string; company: string; details?: string }>;
-  projects: Array<{ name: string; url?: string; stack: string; description: string }>;
+  projects: Array<{ name: string; url?: string; stack?: string; description: string }>;
   skills: string[];
 }
 

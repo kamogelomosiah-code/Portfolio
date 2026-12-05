@@ -43,28 +43,9 @@
   ],
   "projects": [
     {
-      "name": "CallTrax",
-      "url": "https://call-trax.co.za",
-      "stack": "PHP, Laravel, React.js, MySQL",
-      "description": "Deployed a client tracking and billing platform for active corporate service providers."
-    },
-    {
-      "name": "kamocodes API",
-      "url": "https://api.kamocodes.xyz",
-      "stack": "PHP, Laravel, PostgreSQL, REST API",
-      "description": "A central API gateway managing distributed sandbox requests."
-    },
-    {
-      "name": "kamocodes Library",
-      "url": "https://library.kamocodes.xyz",
-      "stack": "TypeScript, React.js, Laravel, MySQL",
-      "description": "Active cataloging and library catalog system with borrowing analytics trackers."
-    },
-    {
-      "name": "Portfolio",
-      "url": "https://github.com/kamogelomosiah-code/portfolio",
-      "stack": "TypeScript, React, Express, Hugging Face",
-      "description": "This site: who I am, my projects, and a small AI chat."
+      "name": "AfroFlix",
+      "url": "https://afroflix.site",
+      "description": "A live video streaming site. Visit it at afroflix.site."
     }
   ],
   "skills": [

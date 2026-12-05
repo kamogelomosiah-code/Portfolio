@@ -73,7 +73,7 @@ const SYSTEM = [
   `About: ${profile.overview}`,
   `Availability: ${profile.availability}`,
   `Email: ${profile.email}.`,
-  `Projects: ${profile.projects.map((p) => `${p.name} (${p.stack}): ${p.description}`).join(' | ')}`,
+  `Projects: ${profile.projects.map((p) => `${p.name}${p.stack ? ` (${p.stack})` : ''}${p.url ? `, live at ${p.url}` : ''}: ${p.description}`).join(' | ')}`,
   `Experience: ${profile.experience.map((e) => `${e.title} at ${e.company} (${e.year})`).join(' | ')}`,
   `Education: ${profile.education.map((e) => `${e.degree}, ${e.institution} (${e.years})`).join(' | ')}`,
   `Skills: ${profile.skills.join('; ')}`,
