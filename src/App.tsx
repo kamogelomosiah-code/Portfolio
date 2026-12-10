@@ -4,7 +4,7 @@ import me from '../me.json';
 import type { Profile } from './answers';
 import Chat from './Chat';
 import Art from './Art';
-import { applyTheme, magnet, themeForNow, tilt, useAuroraPointer, useReveal } from './motion';
+import { applyTheme, themeForNow, useReveal } from './motion';
 
 const profile = me as Profile;
 const first = profile.nickname || profile.name.split(' ')[0];
@@ -35,22 +35,20 @@ export default function App() {
     return () => clearInterval(id);
   }, []);
   useEffect(() => { if (!manual) applyTheme(auto); }, [auto, manual]);
-  const toggleTheme = (e: React.MouseEvent) => {
+  const toggleTheme = () => {
     const next = dark ? 'light' : 'dark';
     setManual(next);
     try { sessionStorage.setItem('theme', next); } catch {}
-    applyTheme(next, { x: e.clientX, y: e.clientY });
+    applyTheme(next);
   };
-  useAuroraPointer();
 
   const github = profile.links.find((l) => /github/i.test(l.url));
   useReveal([]);
 
   return (
     <div className="min-h-svh">
-      <div className="progress" aria-hidden />
       {/* Top app bar */}
-      <header className="sticky top-0 z-30 border-b border-outline-variant/60 bg-surface/85 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-outline-variant/60 bg-surface">
         <div className="mx-auto flex h-16 max-w-5xl items-center gap-2 px-4 sm:px-6">
           <a href="#top" className="flex items-center gap-3 font-semibold">
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-sm font-bold text-on-primary">{initials}</span>
@@ -70,27 +68,24 @@ export default function App() {
       <main id="top" className="mx-auto max-w-5xl px-4 sm:px-6">
         {/* Hero */}
         <section className="relative isolate pb-6 pt-14 sm:pt-24">
-          <div className="aurora" aria-hidden><span /><span /><span /></div>
+          <div className="glow" aria-hidden />
           <span className="rise inline-flex items-center gap-2 rounded-full bg-tertiary-container px-3 py-1.5 text-xs font-semibold text-on-tertiary-container">
-            <span className="breathe h-2 w-2 rounded-full bg-emerald-500" /> Open to work
+            <span className="h-2 w-2 rounded-full bg-emerald-500" /> Open to work
           </span>
-          <h1 className="mt-5 max-w-3xl text-4xl font-bold leading-[1.1] tracking-tight sm:text-6xl" aria-label={`Hi, I'm ${first}. ${profile.profession}.`}>
-            {`Hi, I'm ${first}.`.split(' ').map((w, i) => <span key={i} aria-hidden className="word" style={{ ['--i' as any]: i }}>{w}&nbsp;</span>)}
-            <span className="text-primary">
-              {`${profile.profession}.`.split(' ').map((w, i, a) => <span key={i} aria-hidden className="word" style={{ ['--i' as any]: i + 3 }}>{w}{i < a.length - 1 ? '\u00a0' : ''}</span>)}
-            </span>
+          <h1 className="rise mt-5 max-w-3xl text-4xl font-bold leading-[1.1] tracking-tight sm:text-6xl">
+            Hi, I&apos;m {first}. <span className="text-primary">{profile.profession}.</span>
           </h1>
-          <p className="rise mt-5 max-w-2xl text-lg leading-relaxed text-on-surface-variant" style={{ animationDelay: '.7s' }}>{profile.overview}</p>
-          <p className="rise mt-3 inline-flex items-center gap-1.5 text-sm text-on-surface-variant" style={{ animationDelay: '.8s' }}><MapPin size={16} />{profile.location}</p>
-          <div className="rise mt-8 flex flex-wrap gap-3" style={{ animationDelay: '.9s' }}>
-            <button type="button" {...magnet} onClick={() => setChatOpen(true)} className="magnet state inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-on-primary shadow-md">
+          <p className="rise mt-5 max-w-2xl text-lg leading-relaxed text-on-surface-variant" style={{ animationDelay: '.1s' }}>{profile.overview}</p>
+          <p className="rise mt-3 inline-flex items-center gap-1.5 text-sm text-on-surface-variant" style={{ animationDelay: '.15s' }}><MapPin size={16} />{profile.location}</p>
+          <div className="rise mt-8 flex flex-wrap gap-3" style={{ animationDelay: '.2s' }}>
+            <button type="button" onClick={() => setChatOpen(true)} className="state inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-on-primary shadow-md">
               <MessageCircle size={18} /> Ask me anything
             </button>
-            <a href={`mailto:${profile.email}`} {...magnet} className="magnet state inline-flex h-12 items-center gap-2 rounded-full bg-secondary-container px-6 text-sm font-semibold text-on-secondary-container">
+            <a href={`mailto:${profile.email}`} className="state inline-flex h-12 items-center gap-2 rounded-full bg-secondary-container px-6 text-sm font-semibold text-on-secondary-container">
               <Mail size={18} /> Email me
             </a>
             {github && (
-              <a href={github.url} target="_blank" rel="noopener noreferrer" {...magnet} className="magnet state inline-flex h-12 items-center gap-2 rounded-full border border-outline px-6 text-sm font-semibold text-primary">
+              <a href={github.url} target="_blank" rel="noopener noreferrer" className="state inline-flex h-12 items-center gap-2 rounded-full border border-outline px-6 text-sm font-semibold text-primary">
                 <Github size={18} /> GitHub
               </a>
             )}
@@ -117,7 +112,7 @@ export default function App() {
           <div className="grid gap-4 sm:grid-cols-2" data-testid="projects">
             {profile.projects.map((p, i) => (
               <div key={p.name} data-reveal style={{ ['--i' as any]: i % 2 }}>
-              <article {...tilt} data-art className="tilt relative flex h-full flex-col overflow-hidden rounded-3xl bg-surface-container">
+              <article className="card relative flex h-full flex-col overflow-hidden rounded-3xl bg-surface-container">
                 <div className="aspect-[40/22] overflow-hidden">
                   <Art name={p.name} />
                 </div>
@@ -162,7 +157,7 @@ export default function App() {
             <h3 className="text-2xl font-bold tracking-tight sm:text-3xl">Let&apos;s work together.</h3>
             <p className="mt-2 max-w-xl opacity-80">The quickest way to reach me is email. I usually reply within a day.</p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <a href={`mailto:${profile.email}`} {...magnet} className="magnet state inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-on-primary"><Mail size={18} />{profile.email}</a>
+              <a href={`mailto:${profile.email}`} className="state inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-on-primary"><Mail size={18} />{profile.email}</a>
               {profile.phone && <a href={`tel:${profile.phone.split('/')[0].replace(/\s/g, '')}`} className="state inline-flex h-12 items-center gap-2 rounded-full border border-current/30 px-6 text-sm font-semibold"><Phone size={18} />{profile.phone.split('/')[0].trim()}</a>}
             </div>
           </div>

@@ -72,92 +72,43 @@ body { background: var(--md-surface); color: var(--md-on-surface); font-family: 
 .state:active::after { opacity: .12; }
 :where(a, button, input, textarea):focus-visible { outline: 2px solid var(--md-primary); outline-offset: 2px; }
 
-/* ---------- Motion ---------- */
-:root { --ease: cubic-bezier(.2, 0, 0, 1); --spring: cubic-bezier(.34, 1.56, .64, 1); }
+/* ---------- Motion ----------
+   Kept light so the site runs smoothly on any phone: short fades only, using opacity and
+   small transforms (which the GPU handles cheaply). No looping animations, blur filters or
+   pointer-driven effects. */
+:root { --ease: cubic-bezier(.2, 0, 0, 1); }
 
-/* Colours glide when the theme changes with the time of day. */
-body, header, section, article, footer, .tint { transition: background-color .8s var(--ease), color .8s var(--ease), border-color .8s var(--ease); }
-.art rect, .art circle, .art path, .art text { transition: fill .8s var(--ease), stroke .8s var(--ease); }
+/* Hero content fades up once on load. */
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise .4s var(--ease) backwards; }
 
-@keyframes rise { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: none; } }
-.rise { animation: rise .6s var(--ease) backwards; }
+/* A soft, still wash of colour behind the hero (a plain gradient, no blur or movement). */
+.glow { position: absolute; inset: -4rem -50vw auto; height: 28rem; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(40rem 20rem at 15% 20%, var(--md-primary-container), transparent 70%),
+    radial-gradient(32rem 18rem at 85% 10%, var(--md-tertiary-container), transparent 70%);
+  opacity: .7; }
 
-/* Hero words arrive one by one, out of a soft blur. */
-@keyframes word { from { opacity: 0; filter: blur(10px); transform: translateY(.5em) rotate(4deg); } to { opacity: 1; filter: none; transform: none; } }
-.word { display: inline-block; animation: word .8s var(--ease) backwards; animation-delay: calc(var(--i) * 70ms + 100ms); }
-
-/* Living aurora behind the hero; it leans toward the pointer. */
-.aurora { position: absolute; inset: -20% -10% auto; height: 120%; z-index: -1; pointer-events: none; overflow: hidden;
-  -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
-.aurora span { position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%; filter: blur(70px); opacity: .5; will-change: transform;
-  translate: calc(var(--px, 0) * 40px) calc(var(--py, 0) * 30px); transition: translate 1.2s var(--ease); }
-.aurora span:nth-child(1) { background: var(--md-primary-container); top: -10%; left: -5%; animation: orbit 18s ease-in-out infinite; }
-.aurora span:nth-child(2) { background: var(--md-tertiary-container); top: 5%; right: -10%; animation: orbit 22s ease-in-out infinite reverse; }
-.aurora span:nth-child(3) { background: var(--md-secondary-container); top: 35%; left: 30%; width: 30vmax; height: 30vmax; animation: orbit 26s ease-in-out infinite; animation-delay: -8s; }
-@keyframes orbit { 0%, 100% { transform: translate(0, 0) scale(1); } 33% { transform: translate(6vmax, 4vmax) scale(1.12); } 66% { transform: translate(-4vmax, 6vmax) scale(.92); } }
-
-/* Scroll reveal: sections and cards fade up as they enter, in a cascade. */
-[data-reveal] { opacity: 0; transform: translateY(28px); transition: opacity .8s var(--ease), transform .8s var(--ease); transition-delay: calc(var(--i, 0) * 90ms); }
+/* Sections fade in once as they scroll into view. */
+[data-reveal] { opacity: 0; transform: translateY(12px); transition: opacity .4s var(--ease), transform .4s var(--ease); }
 [data-reveal].in { opacity: 1; transform: none; }
 
-/* Section titles draw their own underline. */
+/* Section titles carry a simple underline. */
 .title { position: relative; display: inline-block; padding-bottom: 6px; }
-.title::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--md-primary); transform: scaleX(0); transform-origin: left; transition: transform .9s var(--ease) .2s; border-radius: 2px; }
-.in .title::after, .title.in::after { transform: scaleX(1); }
+.title::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--md-primary); border-radius: 2px; }
 
-/* Project cards: 3D tilt and a spotlight that follows the pointer. */
-.tilt { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0)); transition: transform .5s var(--ease), box-shadow .5s var(--ease), background-color .8s var(--ease); transform-style: preserve-3d; will-change: transform; }
-.tilt:hover { --lift: -4px; box-shadow: 0 24px 48px -20px rgb(0 0 0 / .35); }
-.tilt::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2; opacity: 0; transition: opacity .4s;
-  background: radial-gradient(320px circle at var(--x, 50%) var(--y, 50%), color-mix(in srgb, var(--md-primary) 18%, transparent), transparent 60%); }
-.tilt:hover::before { opacity: 1; }
-.tilt .art { transition: transform .7s var(--ease); }
-.tilt:hover .art { transform: scale(1.05); }
+/* Project cards lift a little on hover (mouse only; nothing runs on touch screens). */
+@media (hover: hover) and (pointer: fine) {
+  .card { transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px -12px rgb(0 0 0 / .3); }
+  .fab:hover { transform: translateY(-2px); }
+}
 
-/* Buttons that are pulled toward the pointer. */
-.magnet { transition: transform .35s var(--spring); transform: translate(var(--mx, 0), var(--my, 0)); }
-
-/* Reading progress along the top (browsers with scroll-driven animations). */
-.progress { position: fixed; inset: 0 0 auto; height: 3px; z-index: 60; background: linear-gradient(90deg, var(--md-primary), var(--md-on-tertiary-container)); transform-origin: left; transform: scaleX(0); }
-@supports (animation-timeline: scroll()) { .progress { animation: grow linear both; animation-timeline: scroll(root); } }
-@keyframes grow { to { transform: scaleX(1); } }
-
-/* Chat grows out of its button with a spring. */
-@keyframes sheet { from { opacity: 0; transform: translateY(24px) scale(.9); } to { opacity: 1; transform: none; } }
-.sheet { transform-origin: bottom right; animation: sheet .45s var(--spring) backwards; }
-@keyframes bubble { from { opacity: 0; transform: translateY(8px) scale(.94); } to { opacity: 1; transform: none; } }
-.bubble { animation: bubble .35s var(--spring) backwards; }
-.fab { animation: rise .6s var(--spring) 1.2s backwards; }
-.fab:hover { transform: translateY(-2px); }
-
-/* "Open to work" dot breathes. */
-@keyframes breathe { 0%, 100% { box-shadow: 0 0 0 0 rgb(16 185 129 / .5); } 50% { box-shadow: 0 0 0 6px rgb(16 185 129 / 0); } }
-.breathe { animation: breathe 2.4s ease-in-out infinite; }
-
-/* Illustration motion */
-.art-drift { animation: orbit 16s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-.art-drift-slow { animation: orbit 24s ease-in-out infinite reverse; transform-box: fill-box; transform-origin: center; }
-@keyframes artPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
-.art-pulse { animation: artPulse 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-@keyframes artWave { 0% { opacity: 0; transform: translateX(-6px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateX(10px); } }
-.art-wave { animation: artWave 1.8s var(--ease) infinite; }
-@keyframes artBar { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(.82); } }
-.art-bar { transform-box: fill-box; transform-origin: bottom; animation: artBar 3s ease-in-out infinite; }
-@keyframes artFloat { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-10px) rotate(-2deg); } }
-.art-float { animation: artFloat 4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-@keyframes artDash { to { stroke-dashoffset: -28; } }
-.art-dash { animation: artDash 1.2s linear infinite; }
-@keyframes artRipple { from { transform: scale(.8); opacity: .5; } to { transform: scale(1.6); opacity: 0; } }
-.art-ripple { animation: artRipple 2.2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
-@keyframes artPop { 0%, 15% { opacity: 0; transform: scale(.6); } 25%, 85% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
-.art-pop { animation: artPop 4.5s var(--spring) infinite; transform-box: fill-box; transform-origin: left center; }
-@keyframes artTyping { 0%, 100% { transform: translateY(0); opacity: .4; } 50% { transform: translateY(-4px); opacity: 1; } }
-.art-typing { animation: artTyping 1s ease-in-out infinite; }
-/* Pause illustrations that are off screen. */
-.paused .art * { animation-play-state: paused !important; }
-
-/* Theme switch: the new colours spread out in a circle from the button. */
-::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+/* Chat opens with a quick fade. */
+@keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.sheet { animation: fade .2s var(--ease) backwards; }
+.bubble { animation: fade .2s var(--ease) backwards; }
+.fab { transition: transform .2s var(--ease); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
