@@ -1,5 +1,7 @@
 # Kamogelo Mosia: portfolio
 
+> **This page now lives at [afroflix.site/portfolio](https://afroflix.site/portfolio)**, in the [Video-Site](https://github.com/kamogelomosiah-code/Video-Site) repository (folder `portfolio/`). Make changes there; this repository is kept only for its history and the old Render service.
+
 A simple one-page site about me: who I am, my projects, my experience and education, and how to reach me.
 It has a small chat where visitors can ask short questions about me.
 
